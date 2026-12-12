@@ -1,0 +1,63 @@
+# ==========================================
+# Movie+ Root .gitignore
+# ==========================================
+
+# Environment & Secrets (NEVER COMMIT)
+.env
+**/.env
+.env.*
+!**/.env.example
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+*.p12
+**/key.properties
+
+# Firebase / Cloud Credentials (NEVER COMMIT)
+**/google-services.json
+**/GoogleService-Info.plist
+**/firebase_options.dart
+**/*firebase-adminsdk*.json
+
+# Private Backend / Stremio Addon & Scraper Source (Excluded)
+Api/
+**/stremio*/
+
+# Internal Tooling & Local Reports
+.commandcode/
+.spec-ignore
+.test-ignore
+docs/qa/
+stitch_movie_ticket_app_ui/
+
+# Flutter / Dart / Mobile Build Artifacts
+**/build/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.pub-cache/
+**/.pub/
+**/coverage/
+*.apk
+*.aab
+*.ipa
+
+# Android / Gradle / iOS
+mobile/android/.gradle/
+mobile/android/.kotlin/
+mobile/android/local.properties
+mobile/android/captures/
+mobile/ios/Pods/
+mobile/ios/.symlinks/
+mobile/ios/Flutter/ephemeral/
+
+# Node / IDE / OS
+node_modules/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
