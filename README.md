@@ -4,7 +4,9 @@
 ![Dart](https://img.shields.io/badge/Dart-3.13+-0175C2?logo=dart&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%26%20Firestore-FFCA28?logo=firebase&logoColor=black)
 ![Architecture](https://img.shields.io/badge/Architecture-MVVM%20%2B%20Repository-6C63FF)
-![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-3DDC84?logo=android&logoColor=white)
+![Release](https://img.shields.io/github/v/release/mehmetgokdeniz/MoviePlus?label=APK%20Release&color=3DDC84)
+
+> 📦 **Hazır Android APK:** [Son Sürümü İndir (Releases)](https://github.com/mehmetgokdeniz/MoviePlus/releases/latest)
 
 **Movie+**, modern sinema deneyimi için Flutter ile geliştirilmiş; bulut senkronizasyonu, çevrimdışı HLS indirme, marka/tür bazlı keşif, çoklu kaynak video oynatıcı ve PIN korumalı profil yönetimi sunan mobil medya istemcisidir.
 
@@ -27,24 +29,23 @@ Uygulama, katmanlı **MVVM + Repository** mimarisini takip eder. UI katmanı hi�
 
 ```mermaid
 flowchart TB
-    subgraph Client["📱 Flutter Mobile App (MVVM)"]
-        direction TB
-        UI["UI Layer (Screens & Widgets)<br/>Home, Detail, Player, Downloads, Profile, Auth"]
-        VM["ViewModel Layer (Provider / ChangeNotifier)<br/>AppStateViewModel, HomeViewModel,<br/>DetailViewModel, PlayerViewModel"]
-        REPO["Repository Layer<br/>MovieRepository (Cache + Single Source of Truth)"]
+    subgraph Client["Flutter Mobile App - MVVM"]
+        UI["UI Layer - Home, Detail, Player, Downloads, Profile, Auth"]
+        VM["ViewModel Layer - AppState, Home, Detail, Player"]
+        REPO["Repository Layer - MovieRepository & In-Memory Cache"]
 
         subgraph Services["Data & Platform Services"]
-            API["MovieApiService<br/>(HTTP / JSON / Proxy Rewriter)"]
-            FB["FirebaseSyncService<br/>(Auth + Cloud Firestore)"]
-            LS["LocalStorageService<br/>(SharedPreferences)"]
-            DL["OfflineDownloadService<br/>(HLS Downloader + Local HTTP Server)"]
+            API["MovieApiService - HTTP / JSON / Proxy Rewriter"]
+            FB["FirebaseSyncService - Auth & Cloud Firestore"]
+            LS["LocalStorageService - SharedPreferences"]
+            DL["OfflineDownloadService - HLS Downloader & Local Server"]
         end
     end
 
-    subgraph Cloud["☁️ External & Cloud Services"]
-        BACKEND["Media Catalog & Stream API<br/>(Configured via .env API_BASE_URL)"]
-        FBAUTH["Firebase Authentication<br/>(Email & Google Sign-In)"]
-        FS["Cloud Firestore<br/>(/users/{uid})"]
+    subgraph Cloud["External & Cloud Services"]
+        BACKEND["Media Catalog & Stream API via .env"]
+        FBAUTH["Firebase Authentication - Email & Google"]
+        FS["Cloud Firestore - users collection"]
     end
 
     UI --> VM
@@ -56,7 +57,7 @@ flowchart TB
     API -->|HTTPS REST| BACKEND
     FB -->|OAuth / JWT| FBAUTH
     FB -->|Realtime Sync| FS
-    DL -->|Localhost HLS Stream| UI
+    DL -->|Localhost HLS| UI
 ```
 
 ---
@@ -71,31 +72,28 @@ classDiagram
         +String id
         +String type
         +String name
-        +String? poster
-        +String? background
-        +String? description
-        +String? releaseInfo
-        +String? imdbRating
+        +String poster
+        +String description
+        +String releaseInfo
+        +String imdbRating
         +List~String~ genres
         +List~EpisodeItem~ videos
         +bool isSeries
-        +String cleanName
     }
 
     class EpisodeItem {
         +String id
         +int season
         +int episode
-        +String? title
+        +String title
         +String displayLabel
     }
 
     class StreamSource {
         +String name
         +String url
-        +String? title
+        +String title
         +List~SubtitleTrack~ subtitles
-        +Map~String,String~ headers
         +bool isHls
     }
 
@@ -109,9 +107,8 @@ classDiagram
         +MediaItem item
         +int positionSeconds
         +int durationSeconds
-        +String? episodeId
+        +String episodeId
         +double ratio
-        +String summaryText
     }
 
     class DownloadItem {
@@ -120,43 +117,42 @@ classDiagram
         +double sizeGb
         +double progress
         +DownloadStatus status
-        +String? localPath
+        +String localPath
     }
 
     class MovieRepository {
-        -MovieApiService _api
-        -LocalStorageService _storage
-        -Map~String,MediaItem~ _metaCache
-        +init() Future~void~
+        -MovieApiService api
+        -LocalStorageService storage
+        +init() Future
         +getHomeCatalog(skip) Future
-        +getGenreCatalog(slug) Future~List~MediaItem~~
-        +getBrandCatalog(brandSlug) Future~List~MediaItem~~
-        +getMeta(type, id) Future~MediaItem~
-        +getStreams(type, id) Future~List~StreamSource~~
+        +getGenreCatalog(slug) Future
+        +getBrandCatalog(brandSlug) Future
+        +getMeta(type, id) Future
+        +getStreams(type, id) Future
     }
 
     class MovieApiService {
-        -String _baseUrl
-        +fetchCatalog(type) Future~List~MediaItem~~
-        +fetchMeta(type, id) Future~MediaItem?~
-        +fetchStreams(type, id) Future~List~StreamSource~~
+        -String baseUrl
+        +fetchCatalog(type) Future
+        +fetchMeta(type, id) Future
+        +fetchStreams(type, id) Future
         +rewriteStreamUrl(rawUrl) String
     }
 
     class FirebaseSyncService {
-        -bool _enabled
-        +tryInitialize() Future~void~
+        -bool enabled
+        +tryInitialize() Future
         +signInWithEmail(email, password) Future
         +signInWithGoogle() Future
-        +loadUserDocument() Future~CloudUserData?~
-        +saveUserDocument(...) Future~void~
+        +loadUserDocument() Future
+        +saveUserDocument() Future
     }
 
     MediaItem "1" *-- "0..*" EpisodeItem : contains
     StreamSource "1" *-- "0..*" SubtitleTrack : has
     WatchProgress "1" --> "1" MediaItem : tracks
     DownloadItem "1" --> "1" MediaItem : downloads
-    MovieRepository --> MovieApiService : delegates HTTP
+    MovieRepository --> MovieApiService : uses
     MovieRepository ..> MediaItem : returns
     MovieRepository ..> StreamSource : returns
     FirebaseSyncService ..> WatchProgress : syncs
@@ -170,31 +166,31 @@ Kullanıcının bir içeriği seçip oynatması ve izleme ilerlemesinin buluta s
 
 ```mermaid
 sequenceDiagram
-    actor User as Kullanıcı
+    actor User as Kullanici
     participant Detail as MovieDetailScreen
     participant PlayerVM as PlayerViewModel
     participant Repo as MovieRepository
     participant API as MovieApiService
-    participant Server as Media API (.env)
+    participant Server as Media API
     participant FB as FirebaseSyncService
 
-    User->>Detail: Film / Bölüm seçer ve "İzle"ye dokunur
+    User->>Detail: Film veya bolum secer ve Izle der
     Detail->>PlayerVM: loadStreams(type, streamId)
     PlayerVM->>Repo: getStreams(type, streamId)
-    alt Stream önbellekte var
-        Repo-->>PlayerVM: Cached List<StreamSource>
-    else Önbellekte yok
+    alt Stream onbellekte var
+        Repo-->>PlayerVM: Cached StreamSource List
+    else Onbellekte yok
         Repo->>API: fetchStreams(type, streamId)
-        API->>Server: GET /stream/{type}/{id}.json
-        Server-->>API: JSON (streams + subtitles)
+        API->>Server: GET /stream/type/id.json
+        Server-->>API: JSON streams and subtitles
         API->>API: rewriteStreamUrl()
-        API-->>Repo: List<StreamSource>
-        Repo-->>PlayerVM: List<StreamSource>
+        API-->>Repo: StreamSource List
+        Repo-->>PlayerVM: StreamSource List
     end
-    PlayerVM-->>Detail: VideoPlayerController başlatılır
-    loop Her periyodik aralıkta / Çıkışta
+    PlayerVM-->>Detail: VideoPlayerController baslatilir
+    loop Periyodik kayit veya cikista
         PlayerVM->>FB: saveUserDocument(continueWatching)
-        FB-->>PlayerVM: Firestore /users/{uid} güncellendi
+        FB-->>PlayerVM: Firestore guncellendi
     end
 ```
 
@@ -205,15 +201,15 @@ sequenceDiagram
 ```mermaid
 stateDiagram-v2
     [*] --> Idle
-    Idle --> Downloading : İndirmeyi Başlat (Wi-Fi Kontrolü)
-    Downloading --> Paused : Kullanıcı Duraklatır
+    Idle --> Downloading : Indirmeyi Baslat
+    Downloading --> Paused : Duraklat
     Paused --> Downloading : Devam Et
-    Downloading --> Failed : Ağ / Depolama Hatası
+    Downloading --> Failed : Ag veya Depolama Hatasi
     Failed --> Downloading : Yeniden Dene
-    Downloading --> Completed : Tüm HLS Segmentleri İndi
-    Completed --> LocalPlayback : Yerel HTTP Sunucusu (127.0.0.1)
+    Downloading --> Completed : HLS Segmentleri Indi
+    Completed --> LocalPlayback : Yerel Sunucu 127.0.0.1
     LocalPlayback --> Completed : Oynatma Bitti
-    Completed --> [*] : İndirmeyi Sil
+    Completed --> [*] : Indirmeyi Sil
 ```
 
 ---
